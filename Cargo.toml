@@ -1,0 +1,23 @@
+[package]
+name = "talisma"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gpui = { version = "*" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+mlua = { version = "0.12", features = ["lua55", "vendored", "serialize"] }
+rayon = "1.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+quick-xml = "0.42"
+schemars = "1.2"
+palette = "0.7"
+# heapless = { version = "0.9", features = ["serde"] }
+rand = "0.9"
+rand_distr = "0.5"
+csv = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+dirs = "7"
+anyhow = "1"
