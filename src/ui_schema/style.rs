@@ -1,9 +1,7 @@
 use crate::models::color::Color;
 use gpui::{Display, StyleRefinement, Styled};
-use palette::Srgba;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use std::fmt::Write;
 use std::str::FromStr;
 
 /// Common derives and naming for all schema types. Extra derives can be passed as attributes.
@@ -535,16 +533,16 @@ schema_enum! {
         // /// Cursor on hover.
         // Cursor(CursorStyle),
 
-        // Debug
-        /// Draw a debug outline around the element.
-        Debug,
-        /// Draw debug outlines for the element's descendants.
-        DebugBelow,
+        // // Debug
+        // /// Draw a debug outline around the element.
+        // Debug,
+        // /// Draw debug outlines for the element's descendants.
+        // DebugBelow,
     }
 }
 
 impl StyleAttr {
-    pub fn apply(self, mut s: StyleRefinement) -> StyleRefinement {
+    pub fn apply_to(self, mut s: StyleRefinement) -> StyleRefinement {
         match self {
             // Color
             Self::Bg(v) => s = s.bg(gpui::Hsla::from(v)),
@@ -659,9 +657,9 @@ impl StyleAttr {
             // // Cursor
             // Self::Cursor(v) => s.mouse_cursor = Some(v.into()),
 
-            // Debug
-            Self::Debug => s.debug = Some(true),
-            Self::DebugBelow => s.debug_below = Some(true),
+            // // Debug
+            // Self::Debug => s.debug = Some(true),
+            // Self::DebugBelow => s.debug_below = Some(true),
         }
         s
     }
@@ -687,8 +685,8 @@ impl StyleAttr {
             ("whitespace_nowrap", None) => Self::WhitespaceNowrap,
             ("text_ellipsis", None) => Self::TextEllipsis,
             ("truncate", None) => Self::Truncate,
-            ("debug", None) => Self::Debug,
-            ("debug_below", None) => Self::DebugBelow,
+            // ("debug", None) => Self::Debug,
+            // ("debug_below", None) => Self::DebugBelow,
             ("underline", None) => Self::Underline(UnderlineStyle::default()),
             ("strikethrough", None) => Self::Strikethrough(StrikethroughStyle::default()),
 
@@ -1112,10 +1110,10 @@ pub fn style_to_attrs(s: &StyleRefinement, res: &mut Vec<StyleAttr>) {
 
     // Cursor and debug
     // push!(s.mouse_cursor, StyleAttr::Cursor);
-    if s.debug == Some(true) {
-        res.push(StyleAttr::Debug);
-    }
-    if s.debug_below == Some(true) {
-        res.push(StyleAttr::DebugBelow);
-    }
+    // if s.debug == Some(true) {
+    //     res.push(StyleAttr::Debug);
+    // }
+    // if s.debug_below == Some(true) {
+    //     res.push(StyleAttr::DebugBelow);
+    // }
 }

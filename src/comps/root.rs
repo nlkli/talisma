@@ -1,6 +1,7 @@
 use super::Comp;
 use super::prelude::*;
 use crate::actions;
+use crate::models::ohlcvt::OHLCVT;
 
 pub struct Root {
     focus: FocusHandle,
@@ -16,7 +17,7 @@ impl Root {
         let mux2 = cx.new(super::Mux::new);
 
         let chart =
-            cx.new(|cx| super::Chart::new(crate::models::ohlcvt::OHLCVT::random_default(), cx));
+            cx.new(|cx| super::Chart::new(OHLCVT::write_random_default(OHLCVT::zeros(2000)), cx));
 
         Self {
             focus: cx.focus_handle(),
@@ -56,15 +57,16 @@ impl Render for Root {
         let mut el = div()
             .key_context("Win")
             .track_focus(&self.focus)
-            .on_action(cx.listener(Self::handle_action));
+            .on_action(cx.listener(Self::handle_action))
+            .flex()
+            .flex_col()
+            .size_full()
+            .bg(Color::MAGENTA)
+            .child(self.chart.clone());
 
         if let Some(ref style) = self.style {
             el.style().refine(style);
         }
-
-        el = el.flex().flex_col().size_full().p_3().bg(Color::MAGENTA);
-
-        el = el.child(self.chart.clone());
 
         // for m in self.mux.iter() {
         //     el = el.child(div().flex_1().min_h_0().child(m.clone()))

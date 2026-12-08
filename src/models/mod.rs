@@ -6,3 +6,4 @@ mod prelude {
 
 pub mod color;
 pub mod ohlcvt;
+pub mod line;

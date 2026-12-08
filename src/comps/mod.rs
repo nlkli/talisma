@@ -3,9 +3,9 @@ mod prelude {
     pub use crate::{impl_comp_action, impl_comp_focusable, impl_comp_stylable};
     pub use gpui::prelude::*;
     pub use gpui::{
-        Action, AnyElement, Axis, Bounds, Context, Entity, FocusHandle, Pixels, Rgba,
-        ScrollWheelEvent, ShapedLine, StyleRefinement, TextRun, Window, canvas, div, fill, point,
-        px, relative, rgb, size,
+        Action, PathBuilder, AnyElement, Axis, BorderStyle, Bounds, Context, Entity, FocusHandle, Hsla, Pixels,
+        Rgba, ScrollWheelEvent, ShapedLine, StyleRefinement, TextRun, Window, canvas, div, fill,
+        point, px, quad, relative, rgb, size, transparent_black, transparent_white,
     };
 }
 
@@ -57,7 +57,7 @@ pub trait Comp: Sized {
     fn apply_attrs_on_style(&mut self, attrs: &mut Vec<ui_schema::style::StyleAttr>) {
         self.on_style(|mut style| {
             for attr in attrs.drain(..) {
-                style = attr.apply(style);
+                style = attr.apply_to(style);
             }
             style
         });
@@ -65,7 +65,7 @@ pub trait Comp: Sized {
 
     fn apply_attr_on_style(&mut self, attr: ui_schema::style::StyleAttr) {
         self.on_style(|mut style| {
-            style = attr.apply(style);
+            style = attr.apply_to(style);
             style
         });
     }

@@ -34,7 +34,7 @@ pub struct Colors {
     pub diff: Diff,
     /// Dim ANSI colors.
     pub dim: Palette,
-    /// `[1]` is main, `[0]` its alternative, `[2..]` progressively further.
+    /// Foreground levels, from primary to most muted.
     pub fg: [Color; 4],
     pub selection: FgBg,
 }

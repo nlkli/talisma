@@ -4,6 +4,14 @@ use gpui::{
     WindowOptions, px, size,
 };
 
+// /// Style of the PathBuilder
+// pub enum PathStyle {
+//     /// Stroke style
+//     Stroke(StrokeOptions),
+//     /// Fill style
+//     Fill(FillOptions),
+// }
+
 use crate::comps::Comp;
 mod actions;
 mod api;

@@ -1,12 +1,100 @@
-use crate::models::ohlcvt::{Bar, OHLCVT, Row};
-
 use super::prelude::*;
 use super::utils::*;
+use crate::models::ohlcvt::{Bar, F, OHLCVT};
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum CandleKind {
+    Filled,
+    Hollow,
+    HollowUp,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct CandleStyle {
+    pub kind: CandleKind,
+    pub body_ratio: f32,
+    pub wick_width: f32,
+    pub border_width: f32,
+}
+
+impl Default for CandleStyle {
+    fn default() -> Self {
+        Self {
+            kind: CandleKind::Hollow,
+            body_ratio: 0.7,
+            wick_width: 1.0,
+            border_width: 1.0,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct LineStyle {
+    pub fild: F,
+    pub thick: f32,
+}
+
+impl Default for LineStyle {
+    fn default() -> Self {
+        Self {
+            fild: F::C,
+            thick: 1.0,
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum DataViewMode {
+    #[default]
+    Candle,
+    Line,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct DataView {
+    pub orig_mode: DataViewMode,
+    pub mode: DataViewMode,
+    pub candle: CandleStyle,
+    pub palette: Option<()>,
+    pub line: LineStyle,
+    pub on_overflow: Option<DataViewMode>,
+    overflowed: bool,
+}
+
+
+// #[derive(Clone, Copy, Debug)]
+// pub struct XC {
+//     pub style: CandleStyle,
+//     pub on_overflow: Option<DataViewMode>,
+// }
+
+
+impl Default for DataView {
+    fn default() -> Self {
+        Self {
+            orig_mode: DataViewMode::default(),
+            mode: DataViewMode::default(),
+            candle: CandleStyle::default(),
+            palette: None,
+            line: LineStyle::default(),
+            on_overflow: Some(DataViewMode::Line),
+            overflowed: false,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Style {
+    pub data_view: DataView,
+}
+
+#[derive(Clone, Debug)]
 pub struct State {
     data: OHLCVT,
     visible: usize,
+    max_visible: usize,
     offset: usize,
+    pub style: Style,
 }
 
 impl State {
@@ -14,7 +102,9 @@ impl State {
         Self {
             data,
             visible: VISIBLE_CANDLES,
+            max_visible: VISIBLE_CANDLES,
             offset: 0,
+            style: Style::default(),
         }
     }
 
@@ -35,15 +125,15 @@ impl State {
     }
 
     pub fn last(&self) -> Option<Bar> {
-        self.end().checked_sub(1).and_then(|i| self.data.bar(i))
+        self.data.last()
     }
 
     pub fn time(&self, i: usize) -> f64 {
-        self.data.row(Row::T)[self.start() + i]
+        self.data.field(F::T)[self.start() + i]
     }
 
     pub fn price_range(&self) -> (f64, f64) {
-        let (lo, hi) = self.data.lh_range(self.start()..self.end());
+        let (lo, hi) = self.data.min_max(self.start()..self.end());
         let pad = ((hi - lo) * PRICE_PADDING).max(f64::EPSILON);
         (lo - pad, hi + pad)
     }
@@ -79,7 +169,6 @@ impl State {
         cx.notify();
     }
 
-    /// Positive `bars` moves back in time, negative moves toward the latest bar.
     pub fn scroll(&mut self, bars: isize, cx: &mut Context<Self>) {
         let max = self.data.len().saturating_sub(1);
         self.offset = self.offset.saturating_add_signed(bars).min(max);
@@ -87,7 +176,39 @@ impl State {
     }
 
     pub fn zoom(&mut self, factor: f32, cx: &mut Context<Self>) {
-        self.visible = ((self.visible as f32 * factor).round() as usize).clamp(10, 5_000);
+        let mut visible = ((self.visible as f32 * factor).round() as usize).max(1);
+        if self.max_visible > 0 && self.style.data_view.on_overflow.is_some() {
+            visible = visible.min(self.max_visible * 200);
+        }
+        self.visible = visible;
+        self.sync_overflow_mode();
         cx.notify();
+    }
+
+    pub fn update_chart_bounds(&mut self, b: Bounds<Pixels>, w: &mut Window) {
+        self.max_visible = (f32::from(b.size.width)
+            * w.scale_factor()
+            * self.style.data_view.candle.body_ratio) as usize;
+        self.sync_overflow_mode();
+    }
+
+    fn sync_overflow_mode(&mut self) {
+        let overflow = self.max_visible > 0 && self.visible > self.max_visible;
+        let dv = &mut self.style.data_view;
+        if overflow == dv.overflowed {
+            return;
+        }
+        match (overflow, dv.on_overflow) {
+            (true, Some(mode)) => {
+                dv.orig_mode = dv.mode;
+                dv.mode = mode;
+                dv.overflowed = true;
+            }
+            (false, _) => {
+                dv.mode = dv.orig_mode;
+                dv.overflowed = false;
+            }
+            _ => {}
+        }
     }
 }

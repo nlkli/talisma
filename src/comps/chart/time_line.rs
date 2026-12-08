@@ -57,7 +57,7 @@ impl Render for TimeLine {
                                 )
                             })
                             .collect()
-                    }; // borrow of cx ends here
+                    };
 
                     for (x, line) in labels {
                         let origin = point(
@@ -71,9 +71,9 @@ impl Render for TimeLine {
             .size_full(),
         );
 
-        if let Some(ref style) = self.style {
-            el.style().refine(style);
-        }
+        // if let Some(ref style) = self.style {
+        //     el.style().refine(style);
+        // }
 
         el
     }

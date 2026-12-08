@@ -99,6 +99,12 @@ impl From<Color> for gpui::Fill {
     }
 }
 
+impl From<Color> for gpui::Background {
+    fn from(c: Color) -> Self {
+        gpui::Rgba::from(c).into()
+    }
+}
+
 impl Color {
     pub const BLANCHEDALMOND: Color = Color(Srgba::<u8> {
         color: palette::named::BLANCHEDALMOND,

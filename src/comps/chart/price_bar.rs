@@ -1,6 +1,8 @@
-use super::prelude::*;
-use super::{Comp, State, utils::*};
 use crate::actions;
+use crate::comps::Comp;
+
+use super::prelude::*;
+use super::{State, utils::*};
 
 pub struct PriceBar {
     focus: FocusHandle,
@@ -37,7 +39,7 @@ impl gpui::Focusable for PriceBar {
 }
 
 impl Render for PriceBar {
-    fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let state = self.state.clone();
 
         let mut el = div().size_full().bg(rgb(BG)).child(
@@ -77,9 +79,9 @@ impl Render for PriceBar {
             .size_full(),
         );
 
-        if let Some(ref style) = self.style {
-            el.style().refine(style);
-        }
+        // if let Some(ref style) = self.style {
+        //     el.style().refine(style);
+        // }
 
         el
     }
